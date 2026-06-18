@@ -48,31 +48,4 @@ public class Dziecko {
         return mama;
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public void setSex(String sex) {
-        this.sex = sex;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setBirthDate(String birthDate) {
-        this.birthDate = birthDate;
-    }
-
-    public void setWeight(int weight) {
-        this.weight = weight;
-    }
-
-    public void setHeight(int height) {
-        this.height = height;
-    }
-
-    public void setMama(Mama mama) {
-        this.mama = mama;
-    }
 }
