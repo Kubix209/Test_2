@@ -6,45 +6,71 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class Main {
     public static void main(String[] args) {
 
         List<Mama> mamy = new ArrayList<>();
+        Pattern patternMamy = Pattern.compile("(\\d+)\\s([A-Za-z]+)\\s(\\d+)");
 
         try (BufferedReader reader = new BufferedReader(new FileReader("mamy.txt"))) {
             String line = reader.readLine();
+
             while (line != null) {
-                String[] parts = line.split(" ");
-                mamy.add(new Mama(Integer.parseInt(parts[0]), parts[1], Integer.parseInt(parts[2]), new ArrayList<>()));
+                Matcher matcher = patternMamy.matcher(line);
+
+                if (matcher.matches()) {
+                    int id = Integer.parseInt(matcher.group(1));
+                    String name = matcher.group(2);
+                    int age = Integer.parseInt(matcher.group(3));
+                    mamy.add(new Mama(id, name, age, new ArrayList<>()));
+                }
+
                 line = reader.readLine();
             }
 
         } catch (Exception e) {
-            System.out.println("Wyjątek");
             System.out.println(e.getMessage());
         }
 
         List<Dziecko> dzieci = new ArrayList<>();
+        Pattern patternDzieci = Pattern.compile("(\\d+)\\s(\\w)\\s([A-Za-z]+)\\s(\\d+-\\d+-\\d+)\\s(\\d+)\\s(\\d+)\\s(\\d+)");
+        Map<Integer, Integer> powiazanie = new HashMap<>();
 
         try (BufferedReader reader = new BufferedReader(new FileReader("noworodki.txt"))) {
             String line = reader.readLine();
+
             while (line != null) {
-                String[] parts = line.split(" ");
-                for (Mama mama : mamy) {
-                    if (Integer.parseInt(parts[6]) == mama.getId()) {
-                        dzieci.add(new Dziecko(Integer.parseInt(parts[0]), parts[1], parts[2], parts[3], Integer.parseInt(parts[4]), Integer.parseInt(parts[5]), mama));
-                    }
+                Matcher matcher = patternDzieci.matcher(line);
+
+                if (matcher.matches()) {
+                    int id = Integer.parseInt(matcher.group(1));
+                    String sex = matcher.group(2);
+                    String name = matcher.group(3);
+                    String birthDate = matcher.group(4);
+                    int weight = Integer.parseInt(matcher.group(5));
+                    int height = Integer.parseInt(matcher.group(6));
+                    int idMatki = Integer.parseInt(matcher.group(7));
+                    dzieci.add(new Dziecko(id, sex, name, birthDate, weight, height, null));
+                    powiazanie.put(id, idMatki);
                 }
+
                 line = reader.readLine();
             }
+
         } catch (Exception e) {
-            System.out.println("Wyjątek");
             System.out.println(e.getMessage());
         }
 
         for (Dziecko dziecko : dzieci) {
-            dziecko.getMama().getDziecko().add(dziecko);
+            int idMatki = powiazanie.get(dziecko.getId());
+            for (Mama mama : mamy) {
+                if (mama.getId() == idMatki) {
+                    mama.dodajDziecko(dziecko);
+                }
+            }
         }
 
         //Podaj imię i wzrost najwyższego chłopca oraz imię i wzrost najwyższej dziewczynki.
@@ -74,7 +100,7 @@ public class Main {
         }
 
         System.out.println("Imię najwyższej córki to : " + najwyzszaCorkaImie);
-        System.out.println("Wzorst najwyższej córki to : " + najwyzszaCorka);
+        System.out.println("Wzrost najwyższej córki to : " + najwyzszaCorka);
         System.out.println();
         System.out.println("Imię najwyższego syna to : " + najwyzszySynImie);
         System.out.println("Wzrost najwyższego syna to : " + najwyzszySyn);
@@ -115,7 +141,7 @@ public class Main {
 
         for (Mama mama : mamy) {
             if (mama.getAge() < 25) {
-                for (Dziecko dziecko : mama.getDziecko()) {
+                for (Dziecko dziecko : mama.getDzieci()) {
                     if (dziecko.getWeight() > 4000) {
                         System.out.println(mama.getName());
                     }
@@ -128,22 +154,32 @@ public class Main {
 
         for (Dziecko dziecko : dzieci) {
             if (dziecko.getSex().equals("c") && dziecko.getMama().getName().equals(dziecko.getName())) {
-                System.out.println(dziecko.getName() + dziecko.getBirthDate());
+                System.out.println(dziecko.getName() +" " + dziecko.getBirthDate());
             }
         }
 
         //Podaj daty, w których urodziły się bliźnięta.
         System.out.println();
 
-        for (int i = 0; i < dzieci.size() - 1; i++) {
-            for (int indeks = i + 1; indeks < dzieci.size(); indeks++) {
-                if (dzieci.get(i).getBirthDate().equals(dzieci.get(indeks).getBirthDate()) && dzieci.get(i).getMama() == dzieci.get(indeks).getMama()) {
-                    System.out.println(dzieci.get(i).getBirthDate());
+        for (Mama mama : mamy) {
+            Map<String, Integer> bliznieta = new HashMap<>();
+
+            for (Dziecko dziecko : mama.getDzieci()) {
+                if (bliznieta.containsKey(dziecko.getBirthDate())) {
+                    int counter = bliznieta.get(dziecko.getBirthDate());
+                    bliznieta.put(dziecko.getBirthDate(), counter + 1);
+                }
+                else {
+                    bliznieta.put(dziecko.getBirthDate(), 1);
                 }
             }
 
+            for (Map.Entry<String, Integer> para : bliznieta.entrySet()) {
+                if (para.getValue() > 1) {
+                    System.out.println(para.getKey());
+                }
+            }
         }
-
 
     }
 }

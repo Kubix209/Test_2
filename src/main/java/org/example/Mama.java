@@ -7,13 +7,13 @@ public class Mama {
     private int id;
     private String name;
     private int age;
-    private List<Dziecko> dziecko;
+    private List<Dziecko> dzieci;
 
-    public Mama(int id, String name, int age, List<Dziecko> dziecko) {
+    public Mama(int id, String name, int age, List<Dziecko> dzieci) {
         this.id = id;
         this.name = name;
         this.age = age;
-        this.dziecko = dziecko;
+        this.dzieci = dzieci;
     }
 
     public int getId() {
@@ -28,8 +28,14 @@ public class Mama {
         return age;
     }
 
-    public List<Dziecko> getDziecko() {
-        return dziecko;
+    public List<Dziecko> getDzieci() {
+        return dzieci;
     }
+
+    public void dodajDziecko(Dziecko dziecko) {
+        dzieci.add(dziecko);
+        dziecko.setMama(this);
+    }
+
 
 }

@@ -48,4 +48,7 @@ public class Dziecko {
         return mama;
     }
 
+    public void setMama(Mama mama) {
+        this.mama = mama;
+    }
 }
